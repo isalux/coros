@@ -546,7 +546,7 @@
       if (state.semillaToLastSat) {
         const lastSatRow = [...sorted].reverse().find(r => {
           const d = new Date(year, monthIndex, r.day);
-          return d.getDay() === 6 && normHour(r.hour) === "6:00 PM";
+          return d.getDay() === 6 && normHour(r.hour) === normHour("6:00 PM");
         });
         if (lastSatRow) {
           const hasOverride = Boolean(overrides[lastSatRow.rowId]);
@@ -629,6 +629,7 @@
         const tr = document.createElement("tr");
         if (r.type === "extra") tr.className = "extra";
         else if (r.type === "tuesday") tr.className = "tuesday";
+        else if (r.choir === "Semilla") tr.className = "extra";
 
         const opts = ["Por asignar", ...COROS, "Semilla"].map(c =>
           `<option value="${c}" ${c === r.choir ? "selected" : ""}>${c}</option>`

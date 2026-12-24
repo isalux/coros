@@ -273,6 +273,10 @@
         <input type="checkbox" id="keepSat4" style="width:auto;margin-right:6px;" />
         Conservar Sábado 4:00 PM si no hay extraordinaria
       </label>
+      <label>
+        <input type="checkbox" id="semillaToLastSat" style="width:auto;margin-right:6px;" />
+        Agregar coro Semilla (último sábado 6:00 PM)
+      </label>
 
       <div class="toolbar" style="margin-top:12px;">
         <button class="ghost" id="exportJsonBtn">Respaldo JSON</button>
@@ -343,7 +347,8 @@
             extrasByYM: parsed.extrasByYM || JSON.parse(JSON.stringify(DEFAULT_EXTRAS)),
             overridesByYM: parsed.overridesByYM || {},
             keepThu5: Boolean(parsed.keepThu5),
-            keepSat4: Boolean(parsed.keepSat4)
+            keepSat4: Boolean(parsed.keepSat4),
+            semillaToLastSat: Boolean(parsed.semillaToLastSat)
           };
         }
       } catch (_) {}
@@ -353,7 +358,8 @@
         extrasByYM: JSON.parse(JSON.stringify(DEFAULT_EXTRAS)),
         overridesByYM: {},
         keepThu5: false,
-        keepSat4: false
+        keepSat4: false,
+        semillaToLastSat: false
       };
     }
 
@@ -535,7 +541,25 @@
         });
       });
 
-      return result.sort((a, b) => a.sortKey - b.sortKey);
+      const sorted = result.sort((a, b) => a.sortKey - b.sortKey);
+
+      if (state.semillaToLastSat) {
+        const lastSatRow = [...sorted].reverse().find(r => {
+          const d = new Date(year, monthIndex, r.day);
+          return d.getDay() === 6 && normHour(r.hour) === "6:00 PM";
+        });
+        if (lastSatRow) {
+          const hasOverride = Boolean(overrides[lastSatRow.rowId]);
+          if (!hasOverride) {
+            lastSatRow.choir = "Semilla";
+          }
+          if (!lastSatRow.obs) {
+            lastSatRow.obs = "Coro Semilla (último sábado)";
+          }
+        }
+      }
+
+      return sorted;
     }
 
     function parseLines(text) {
@@ -577,6 +601,7 @@
       document.getElementById("monthHeading").textContent = `${MESES[m]} ${y}`;
       document.getElementById("keepThu5").checked = state.keepThu5;
       document.getElementById("keepSat4").checked = state.keepSat4;
+      document.getElementById("semillaToLastSat").checked = state.semillaToLastSat;
 
       const extras = state.extrasByYM[key] || [];
       const chips = document.getElementById("extraChips");
@@ -605,7 +630,7 @@
         if (r.type === "extra") tr.className = "extra";
         else if (r.type === "tuesday") tr.className = "tuesday";
 
-        const opts = ["Por asignar", ...COROS].map(c =>
+        const opts = ["Por asignar", ...COROS, "Semilla"].map(c =>
           `<option value="${c}" ${c === r.choir ? "selected" : ""}>${c}</option>`
         ).join("");
 
@@ -677,6 +702,7 @@
 
     document.getElementById("keepThu5").onchange = e => { state.keepThu5 = e.target.checked; saveState(); render(); };
     document.getElementById("keepSat4").onchange = e => { state.keepSat4 = e.target.checked; saveState(); render(); };
+    document.getElementById("semillaToLastSat").onchange = e => { state.semillaToLastSat = e.target.checked; saveState(); render(); };
     document.getElementById("printBtn").onclick = () => window.print();
 
     document.getElementById("resetMonthBtn").onclick = () => {
@@ -709,6 +735,7 @@
           if (data.overridesByYM) state.overridesByYM = data.overridesByYM;
           if (typeof data.keepThu5 === "boolean") state.keepThu5 = data.keepThu5;
           if (typeof data.keepSat4 === "boolean") state.keepSat4 = data.keepSat4;
+          if (typeof data.semillaToLastSat === "boolean") state.semillaToLastSat = data.semillaToLastSat;
           saveState();
           render();
           setStatus("Respaldo importado");
@@ -780,7 +807,8 @@
           <p style="margin:0 0 4px;color:#1e3a5f;"><b>Reglas del sistema de rotación:</b></p>
           <p style="margin:0 0 2px;"><b>• Orden de coros:</b> ${COROS.map((c, i) => `${i + 1}. ${c}`).join(", ")}.</p>
           <p style="margin:0 0 2px;"><b>• Sistema principal (Jue, Sáb y Dom):</b> Inicia el Sáb 02/01/2027 (8:00 AM) con Aleluya; tras cada Sáb 6:00 PM se salta un coro. Se eliminan Jue 5:00 PM y Sáb 4:00 PM${state.keepThu5 || state.keepSat4 ? " según casillas activas" : ""}, salvo Boda o 15 años.</p>
-          <p style="margin:0;"><b>• Martes 6:00 PM:</b> Horario independiente fuera del sistema principal (inicia Mar 05/01/2027 con Juan Pablo II).</p>
+          <p style="margin:0 0 2px;"><b>• Martes 6:00 PM:</b> Horario independiente fuera del sistema principal (inicia Mar 05/01/2027 con Juan Pablo II).</p>
+          <p style="margin:0;"><b>• Coro Semilla:</b> ${state.semillaToLastSat ? "Activo — sustituye el turno del último sábado de cada mes a las 6:00 PM." : "Inactivo."}</p>
         </div>
       `;
 

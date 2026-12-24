@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor Multianual de Coros</title>
+  <style>
+    :root {
+      --bg: #121824;
+      --panel: #192232;
+      --panel-2: #202b40;
+      --text: #e0e0e0;
+      --muted: #9aa7bd;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --border: #2c3a52;
+      --extra-bg: rgba(245, 158, 11, 0.16);
+      --extra-border: #f59e0b;
+      --tue-bg: rgba(148, 163, 184, 0.12);
+      --ok: #34d399;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+    }
+
+    header small {
+      color: var(--muted);
+      display: block;
+      font-size: 0.82rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, button, input, textarea {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.ghost { background: transparent; }
+    button.ghost:hover { background: var(--panel-2); }
+
+    .layout {
+      max-width: 1220px;
+      margin: 18px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    .row-form {
+      display: grid;
+      grid-template-columns: 72px 102px 1fr auto;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: #fca5a5;
+      padding: 0;
+      font-size: 0.9rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: #fff;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    td.num, th.num { text-align: center; width: 54px; }
+    td.center, th.center { text-align: center; width: 92px; }
+    tr.extra { background: var(--extra-bg); }
+    tr.extra td:first-child { border-left: 3px solid var(--extra-border); }
+    tr.tuesday { background: var(--tue-bg); }
+
+    .choir-select {
+      padding: 4px 6px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      max-width: 185px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .status { color: var(--ok); font-size: 0.8rem; margin-top: 8px; min-height: 18px; }
+
+    hr.sep {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    @media print {
+      header, .card.controls { display: none; }
+      body { background: #fff; color: #111; }
+      .card { border: none; padding: 0; }
+      th { background: #1e3a5f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      tr.extra { background: #fef3c7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .choir-select { border: none; background: transparent; padding: 0; font-weight: 700; color: #111; appearance: none; }
+      td, th { border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="appTitle">Calendario Mensual de Coros · 2027</h1>
+      <small>Motor multianual continuo (2027–2031+) · Salto tras Sáb 6:00 PM · Martes aparte · Sin Jue 5 PM / Sáb 4 PM salvo Boda o 15 años</small>
+    </div>
+    <div class="toolbar">
+      <select id="yearSelect" title="Año"></select>
+      <select id="monthSelect" title="Mes"></select>
+      <button class="primary" id="exportDocBtn">Word mes (.doc)</button>
+      <button class="primary" id="exportYearDocBtn">Word año completo (.doc)</button>
+      <button id="printBtn">Imprimir / PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card controls">
+      <h2>Misas extraordinarias</h2>
+      <p class="muted">
+        Pega líneas como <code>04 Enero | Boda | 9:00 AM</code> o <code>16 Ene | 4:00 PM | Boda | Central</code>, o sube <code>.txt</code> / <code>.csv</code>.
+      </p>
+
+      <label for="extraInput">Carga rápida (una por línea)</label>
+      <textarea id="extraInput" placeholder="04 Enero | Boda | 9:00 AM&#10;11 Enero | Boda | 4:00 PM&#10;16 Enero | Boda | 4:00 PM&#10;23 Enero | 15 años | 4:00 PM"></textarea>
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="primary" id="parseBtn">Aplicar texto</button>
+        <input type="file" id="fileInput" accept=".txt,.csv" style="max-width:195px;" />
+      </div>
+
+      <label>Agregar manualmente</label>
+      <div class="row-form">
+        <input type="number" id="mDay" min="1" max="31" placeholder="Día" />
+        <input type="text" id="mHour" placeholder="4:00 PM" />
+        <input type="text" id="mType" placeholder="Boda / 15 años" />
+        <button id="addManualBtn">+</button>
+      </div>
+
+      <div class="chips" id="extraChips"></div>
+
+      <hr class="sep" />
+
+      <label>
+        <input type="checkbox" id="keepThu5" style="width:auto;margin-right:6px;" />
+        Conservar Jueves 5:00 PM si no hay extraordinaria
+      </label>
+      <label>
+        <input type="checkbox" id="keepSat4" style="width:auto;margin-right:6px;" />
+        Conservar Sábado 4:00 PM si no hay extraordinaria
+      </label>
+
+      <div class="toolbar" style="margin-top:12px;">
+        <button class="ghost" id="exportJsonBtn">Respaldo JSON</button>
+        <label class="ghost" style="margin:0;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--text);">
+          Importar JSON
+          <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+        </label>
+        <button class="ghost" id="resetMonthBtn" style="color:#fca5a5;">Limpiar mes</button>
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;">
+        <h2 id="monthHeading">ENERO 2027</h2>
+        <span class="muted" id="summaryText"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">No.</th>
+              <th class="center">Fecha</th>
+              <th class="center">Hora</th>
+              <th>Coro</th>
+              <th>Observaciones</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:12px;">Nota: el calendario está sujeto a cambios en cualquier momento.</p>
+    </section>
+  </main>
+
+  <script>
+    const COROS = [
+      "Aleluya", "Bendición", "Cantar", "Central",
+      "Chuwilá", "D'colores", "Jesús y María", "Juan Pablo II"
+    ];
+    const MESES = [
+      "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
+      "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
+    ];
+    const DIAS_ABREV = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+    const STORAGE_KEY = "coros_multianual_state_v1";
+    const ANCHOR_YEAR = 2027;
+    const DEFAULT_SPAN = 5; // 2027 a 2031
+
+    const DEFAULT_EXTRAS = {
+      "2027-01": [
+        { day: 4, hour: "9:00 AM", obs: "Boda", choir: "" },
+        { day: 11, hour: "4:00 PM", obs: "Boda", choir: "" },
+        { day: 16, hour: "4:00 PM", obs: "Boda", choir: "" },
+        { day: 23, hour: "4:00 PM", obs: "15 años", choir: "" }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            year: parsed.year || ANCHOR_YEAR,
+            month: typeof parsed.month === "number" ? parsed.month : 0,
+            extrasByYM: parsed.extrasByYM || JSON.parse(JSON.stringify(DEFAULT_EXTRAS)),
+            overridesByYM: parsed.overridesByYM || {},
+            keepThu5: Boolean(parsed.keepThu5),
+            keepSat4: Boolean(parsed.keepSat4)
+          };
+        }
+      } catch (_) {}
+      return {
+        year: ANCHOR_YEAR,
+        month: 0,
+        extrasByYM: JSON.parse(JSON.stringify(DEFAULT_EXTRAS)),
+        overridesByYM: {},
+        keepThu5: false,
+        keepSat4: false
+      };
+    }
+
+    const state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function ymKey(year, monthIndex) {
+      return `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
+    }
+
+    // Motor multianual continuo: encadena años sin reiniciar el orden de rotación
+    function buildMultiYearBase(startYear = ANCHOR_YEAR, spanYears = DEFAULT_SPAN) {
+      let mainIdx = 0; // Ancla: 2027-01-02 (Sáb) 8:00 AM -> Aleluya
+      let tueIdx = 7;  // Ancla: 2027-01-05 (Mar) 6:00 PM -> Juan Pablo II
+
+      const yearsData = {};
+      for (let y = startYear; y < startYear + spanYears; y++) {
+        const byMonth = Array.from({ length: 12 }, () => []);
+        const cur = new Date(y, 0, 1);
+        const end = new Date(y, 11, 31);
+
+        while (cur <= end) {
+          const wd = cur.getDay(); // 0=Dom, 2=Mar, 4=Jue, 6=Sáb
+          const m = cur.getMonth();
+          const day = cur.getDate();
+          const dateLabel = `${DIAS_ABREV[wd]} ${String(day).padStart(2, "0")}`;
+
+          if (wd === 2) {
+            byMonth[m].push({
+              year: y, month: m, day, wd, dateLabel,
+              hour: "6:00 PM", choir: COROS[tueIdx],
+              type: "tuesday", obs: "Horario independiente (Martes)"
+            });
+            tueIdx = (tueIdx + 1) % COROS.length;
+          } else if (wd === 4) {
+            for (const hour of ["8:00 AM", "5:00 PM"]) {
+              byMonth[m].push({
+                year: y, month: m, day, wd, dateLabel,
+                hour, choir: COROS[mainIdx], type: "regular", obs: ""
+              });
+              mainIdx = (mainIdx + 1) % COROS.length;
+            }
+          } else if (wd === 6) {
+            for (const hour of ["8:00 AM", "4:00 PM", "6:00 PM"]) {
+              byMonth[m].push({
+                year: y, month: m, day, wd, dateLabel,
+                hour, choir: COROS[mainIdx], type: "regular", obs: ""
+              });
+              mainIdx = (mainIdx + (hour === "6:00 PM" ? 2 : 1)) % COROS.length;
+            }
+          } else if (wd === 0) {
+            for (const hour of ["8:00 AM", "4:00 PM", "6:00 PM"]) {
+              byMonth[m].push({
+                year: y, month: m, day, wd, dateLabel,
+                hour, choir: COROS[mainIdx], type: "regular", obs: ""
+              });
+              mainIdx = (mainIdx + 1) % COROS.length;
+            }
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+
+        yearsData[y] = byMonth;
+      }
+      return yearsData;
+    }
+
+    const MULTI_YEAR_BASE = buildMultiYearBase(ANCHOR_YEAR, DEFAULT_SPAN);
+
+    function ensureYear(year) {
+      if (!MULTI_YEAR_BASE[year]) {
+        const minY = Math.min(ANCHOR_YEAR, year);
+        const maxY = Math.max(ANCHOR_YEAR + DEFAULT_SPAN - 1, year);
+        Object.assign(MULTI_YEAR_BASE, buildMultiYearBase(minY, maxY - minY + 1));
+      }
+    }
+
+    const yearSelect = document.getElementById("yearSelect");
+    const monthSelect = document.getElementById("monthSelect");
+
+    for (let y = 2027; y <= 2033; y++) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = String(y);
+      yearSelect.appendChild(opt);
+    }
+    MESES.forEach((m, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = m;
+      monthSelect.appendChild(opt);
+    });
+
+    function normHour(h) {
+      const s = (h || "").trim().toUpperCase().replace(/\./g, "");
+      const m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/);
+      if (!m) return (h || "").trim();
+      const hr = String(parseInt(m[1], 10));
+      const min = m[2] ? `:${m[2]}` : ":00";
+      const ap = m[3] || (parseInt(hr, 10) < 12 ? "AM" : "PM");
+      return `${hr}${min === ":00" ? "" : min} ${ap}`;
+    }
+
+    function isSpecialObs(obs) {
+      return /boda|15\s*a[ñn]os/i.test(obs || "");
+    }
+
+    function getMonthRows(year, monthIndex) {
+      ensureYear(year);
+      const base = MULTI_YEAR_BASE[year][monthIndex];
+      const key = ymKey(year, monthIndex);
+      const extras = state.extrasByYM[key] || [];
+      const overrides = state.overridesByYM[key] || {};
+      const result = [];
+
+      // Extraordinarias en días no regulares (ej. Lunes)
+      extras.forEach((ex, i) => {
+        const d = new Date(year, monthIndex, ex.day);
+        if (isNaN(d.getTime()) || d.getMonth() !== monthIndex) return;
+        const wd = d.getDay();
+        if (![0, 2, 4, 6].includes(wd)) {
+          const rowId = `extra-${ex.day}-${normHour(ex.hour)}-${i}`;
+          result.push({
+            rowId,
+            day: ex.day,
+            sortKey: ex.day * 100 + 1 + i * 0.01,
+            dateLabel: `${DIAS_ABREV[wd]} ${String(ex.day).padStart(2, "0")}`,
+            hour: normHour(ex.hour),
+            choir: overrides[rowId] || ex.choir || "Por asignar",
+            obs: ex.obs || "Extraordinaria",
+            type: "extra"
+          });
+        }
+      });
+
+      base.forEach((item, idx) => {
+        const normItemHour = normHour(item.hour);
+        const exMatch = extras.find(ex => ex.day === item.day && normHour(ex.hour) === normItemHour);
+        const isThu5 = item.wd === 4 && item.hour === "5:00 PM";
+        const isSat4 = item.wd === 6 && item.hour === "4:00 PM";
+        const rowId = `reg-${item.day}-${normItemHour}-${idx}`;
+
+        if (isThu5 && !state.keepThu5) {
+          if (exMatch && isSpecialObs(exMatch.obs)) {
+            result.push({
+              ...item, rowId,
+              sortKey: item.day * 100 + idx,
+              choir: overrides[rowId] || exMatch.choir || item.choir,
+              obs: exMatch.obs,
+              type: "extra"
+            });
+          }
+          return;
+        }
+        if (isSat4 && !state.keepSat4) {
+          if (exMatch && isSpecialObs(exMatch.obs)) {
+            result.push({
+              ...item, rowId,
+              sortKey: item.day * 100 + idx,
+              choir: overrides[rowId] || exMatch.choir || item.choir,
+              obs: exMatch.obs,
+              type: "extra"
+            });
+          }
+          return;
+        }
+
+        result.push({
+          ...item, rowId,
+          sortKey: item.day * 100 + idx,
+          choir: overrides[rowId] || (exMatch && exMatch.choir) || item.choir,
+          obs: exMatch ? exMatch.obs : item.obs,
+          type: exMatch ? "extra" : item.type
+        });
+      });
+
+      return result.sort((a, b) => a.sortKey - b.sortKey);
+    }
+
+    function parseLines(text) {
+      const parsed = [];
+      text.split(/\r?\n/).forEach(line => {
+        const clean = line.trim();
+        if (!clean || /^dia\b/i.test(clean) || /^nota:/i.test(clean)) return;
+        const parts = clean.split(/[|\t,;]+/).map(p => p.trim()).filter(Boolean);
+        const dayMatch = clean.match(/\b(\d{1,2})\b/);
+        if (!dayMatch) return;
+        const day = parseInt(dayMatch[1], 10);
+        const hourMatch = clean.match(/(\d{1,2}(?::\d{2})?\s*(?:am|pm))/i);
+        const obsMatch = clean.match(/(boda|15\s*a[ñn]os)/i);
+        const choirMatch = COROS.find(c => new RegExp(c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(clean));
+        parsed.push({
+          day,
+          hour: hourMatch ? normHour(hourMatch[1]) : (parts[2] ? normHour(parts[2]) : "4:00 PM"),
+          obs: obsMatch ? obsMatch[1] : (parts[1] || "Extraordinaria"),
+          choir: choirMatch || ""
+        });
+      });
+      return parsed;
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      if (msg) setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 3000);
+    }
+
+    function render() {
+      const y = state.year;
+      const m = state.month;
+      const key = ymKey(y, m);
+
+      yearSelect.value = y;
+      monthSelect.value = m;
+      document.getElementById("appTitle").textContent = `Calendario Mensual de Coros · ${y}`;
+      document.getElementById("monthHeading").textContent = `${MESES[m]} ${y}`;
+      document.getElementById("keepThu5").checked = state.keepThu5;
+      document.getElementById("keepSat4").checked = state.keepSat4;
+
+      const extras = state.extrasByYM[key] || [];
+      const chips = document.getElementById("extraChips");
+      chips.innerHTML = "";
+      extras.forEach((ex, i) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = `Día ${ex.day} · ${normHour(ex.hour)} · ${ex.obs}`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.onclick = () => {
+          state.extrasByYM[key].splice(i, 1);
+          saveState();
+          render();
+        };
+        chip.appendChild(del);
+        chips.appendChild(chip);
+      });
+
+      const rows = getMonthRows(y, m);
+      const tbody = document.getElementById("scheduleBody");
+      tbody.innerHTML = "";
+
+      rows.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        if (r.type === "extra") tr.className = "extra";
+        else if (r.type === "tuesday") tr.className = "tuesday";
+
+        const opts = ["Por asignar", ...COROS].map(c =>
+          `<option value="${c}" ${c === r.choir ? "selected" : ""}>${c}</option>`
+        ).join("");
+
+        const obsHtml = r.type === "extra"
+          ? `<span class="badge">${r.obs}</span>`
+          : r.obs;
+
+        tr.innerHTML = `
+          <td class="num">${idx + 1}</td>
+          <td class="center"><strong>${r.dateLabel}</strong></td>
+          <td class="center">${r.hour}</td>
+          <td><select class="choir-select" data-rowid="${r.rowId}">${opts}</select></td>
+          <td>${obsHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll(".choir-select").forEach(sel => {
+        sel.onchange = e => {
+          const rid = e.target.getAttribute("data-rowid");
+          state.overridesByYM[key] = state.overridesByYM[key] || {};
+          state.overridesByYM[key][rid] = e.target.value;
+          saveState();
+          setStatus("Coro actualizado");
+        };
+      });
+
+      const extraCount = rows.filter(r => r.type === "extra").length;
+      document.getElementById("summaryText").textContent = `${rows.length} misas · ${extraCount} extraordinarias`;
+    }
+
+    yearSelect.onchange = e => { state.year = parseInt(e.target.value, 10); saveState(); render(); };
+    monthSelect.onchange = e => { state.month = parseInt(e.target.value, 10); saveState(); render(); };
+
+    document.getElementById("parseBtn").onclick = () => {
+      const key = ymKey(state.year, state.month);
+      state.extrasByYM[key] = parseLines(document.getElementById("extraInput").value);
+      saveState();
+      render();
+      setStatus("Extraordinarias aplicadas");
+    };
+
+    document.getElementById("fileInput").onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("extraInput").value = reader.result;
+        const key = ymKey(state.year, state.month);
+        state.extrasByYM[key] = parseLines(reader.result);
+        saveState();
+        render();
+        setStatus(`Cargado ${file.name}`);
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById("addManualBtn").onclick = () => {
+      const day = parseInt(document.getElementById("mDay").value, 10);
+      const hour = normHour(document.getElementById("mHour").value || "4:00 PM");
+      const obs = document.getElementById("mType").value.trim() || "Extraordinaria";
+      if (!day || day < 1 || day > 31) return;
+      const key = ymKey(state.year, state.month);
+      state.extrasByYM[key] = state.extrasByYM[key] || [];
+      state.extrasByYM[key].push({ day, hour, obs, choir: "" });
+      saveState();
+      render();
+    };
+
+    document.getElementById("keepThu5").onchange = e => { state.keepThu5 = e.target.checked; saveState(); render(); };
+    document.getElementById("keepSat4").onchange = e => { state.keepSat4 = e.target.checked; saveState(); render(); };
+    document.getElementById("printBtn").onclick = () => window.print();
+
+    document.getElementById("resetMonthBtn").onclick = () => {
+      const key = ymKey(state.year, state.month);
+      delete state.extrasByYM[key];
+      delete state.overridesByYM[key];
+      document.getElementById("extraInput").value = "";
+      saveState();
+      render();
+      setStatus("Mes limpiado");
+    };
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `respaldo_coros_${state.year}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    document.getElementById("importJsonInput").onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.extrasByYM) state.extrasByYM = data.extrasByYM;
+          if (data.overridesByYM) state.overridesByYM = data.overridesByYM;
+          if (typeof data.keepThu5 === "boolean") state.keepThu5 = data.keepThu5;
+          if (typeof data.keepSat4 === "boolean") state.keepSat4 = data.keepSat4;
+          saveState();
+          render();
+          setStatus("Respaldo importado");
+        } catch (_) {
+          setStatus("JSON no válido");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    function buildMonthTableHtml(y, m) {
+      const rows = getMonthRows(y, m);
+      const htmlRows = rows.map((r, idx) => `
+        <tr style="${r.type === "extra" ? "background:#fef3c7;" : r.type === "tuesday" ? "background:#f8f5ee;" : ""}">
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:5px 7px;">${idx + 1}</td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:5px 7px;"><b>${r.dateLabel}</b></td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:5px 7px;">${r.hour}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px 7px;"><b>${r.choir}</b></td>
+          <td style="border:1px solid #cbd5e1;padding:5px 7px;${r.type === "extra" ? "color:#92400e;font-weight:bold;" : r.type === "tuesday" ? "color:#6b7280;font-style:italic;" : ""}">${r.obs}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <h3 style="color:#1e3a5f;border-bottom:2px solid #1e3a5f;padding-bottom:3px;margin:14px 0 6px;">${MESES[m]} ${y}</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:9.5pt;">
+          <thead>
+            <tr style="background:#1e3a5f;color:#fff;">
+              <th style="border:1px solid #cbd5e1;padding:6px;width:52px;">No.</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;width:88px;">Fecha</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;width:88px;">Hora</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;">Coro</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;">Observaciones</th>
+            </tr>
+          </thead>
+          <tbody>${htmlRows}</tbody>
+        </table>
+      `;
+    }
+
+    function wrapWordDocument(title, bodyHtml) {
+      return `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+        <head><meta charset="utf-8"><title>${title}</title></head>
+        <body style="font-family:Calibri,Arial,sans-serif;color:#1f2937;">
+          ${bodyHtml}
+          <p style="font-size:9pt;color:#6b7280;margin-top:12px;"><i>Nota: el calendario está sujeto a cambios en cualquier momento.</i></p>
+        </body></html>`;
+    }
+
+    document.getElementById("exportDocBtn").onclick = () => {
+      const y = state.year;
+      const m = state.month;
+      const bodyHtml = `
+        <h2 style="color:#1e3a5f;text-align:center;margin-bottom:4px;">CALENDARIO DE COROS — ${MESES[m]} ${y}</h2>
+        ${buildMonthTableHtml(y, m)}
+      `;
+      const blob = new Blob(["﻿", wrapWordDocument(`Coros ${MESES[m]} ${y}`, bodyHtml)], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Calendario_Coros_${MESES[m]}_${y}.doc`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    document.getElementById("exportYearDocBtn").onclick = () => {
+      const y = state.year;
+      const summaryBox = `
+        <div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:10px 14px;margin-bottom:14px;font-size:9.5pt;">
+          <p style="margin:0 0 4px;color:#1e3a5f;"><b>Reglas del sistema de rotación:</b></p>
+          <p style="margin:0 0 2px;"><b>• Orden de coros:</b> ${COROS.map((c, i) => `${i + 1}. ${c}`).join(", ")}.</p>
+          <p style="margin:0 0 2px;"><b>• Sistema principal (Jue, Sáb y Dom):</b> Inicia el Sáb 02/01/2027 (8:00 AM) con Aleluya; tras cada Sáb 6:00 PM se salta un coro. Se eliminan Jue 5:00 PM y Sáb 4:00 PM${state.keepThu5 || state.keepSat4 ? " según casillas activas" : ""}, salvo Boda o 15 años.</p>
+          <p style="margin:0;"><b>• Martes 6:00 PM:</b> Horario independiente fuera del sistema principal (inicia Mar 05/01/2027 con Juan Pablo II).</p>
+        </div>
+      `;
+
+      const monthsHtml = Array.from({ length: 12 }, (_, m) => {
+        const pageBreak = m > 0 ? `<br clear="all" style="page-break-before:always;" />` : "";
+        return `${pageBreak}${buildMonthTableHtml(y, m)}`;
+      }).join("");
+
+      const bodyHtml = `
+        <h1 style="color:#1e3a5f;text-align:center;margin:0 0 2px;">CALENDARIO ANUAL DE COROS ${y}</h1>
+        <p style="color:#4b5563;text-align:center;margin:0 0 12px;font-size:10.5pt;">Programación mensual de misas • Con condiciones y extraordinarias aplicadas</p>
+        ${summaryBox}
+        ${monthsHtml}
+      `;
+
+      const blob = new Blob(["﻿", wrapWordDocument(`Calendario Anual Coros ${y}`, bodyHtml)], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Calendario_Anual_Coros_${y}.doc`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus(`Word anual ${y} generado`);
+    };
+
+    render();
+  </script>
+</body>
+</html>

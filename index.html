@@ -5,224 +5,325 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gestor Multianual de Coros</title>
   <style>
-    :root {
-      --bg: #121824;
-      --panel: #192232;
-      --panel-2: #202b40;
-      --text: #e0e0e0;
-      --muted: #9aa7bd;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --border: #2c3a52;
-      --extra-bg: rgba(245, 158, 11, 0.16);
-      --extra-border: #f59e0b;
-      --tue-bg: rgba(148, 163, 184, 0.12);
-      --ok: #34d399;
-    }
+  :root {
+    --bg: #121824;
+    --panel: #192232;
+    --panel-2: #202b40;
+    --text: #e0e0e0;
+    --muted: #9aa7bd;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --border: #2c3a52;
+    --extra-bg: rgba(245, 158, 11, 0.16);
+    --extra-border: #f59e0b;
+    --tue-bg: rgba(148, 163, 184, 0.12);
+    --ok: #34d399;
+  }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
+  * { box-sizing: border-box; }
 
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
+  html, body {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: 0.2px;
-    }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+  }
 
-    header small {
-      color: var(--muted);
-      display: block;
-      font-size: 0.82rem;
-    }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+  header > div {
+    min-width: 0;
+    flex: 1 1 260px;
+  }
 
-    select, button, input, textarea {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-    }
+  header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    letter-spacing: 0.2px;
+  }
 
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: background 0.15s ease, transform 0.05s ease;
-    }
-    button:active { transform: scale(0.98); }
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    button.primary:hover { background: var(--accent-hover); }
-    button.ghost { background: transparent; }
-    button.ghost:hover { background: var(--panel-2); }
+  header small {
+    color: var(--muted);
+    display: block;
+    font-size: 0.82rem;
+  }
 
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  select, button, input, textarea {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  button:active { transform: scale(0.98); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.ghost { background: transparent; }
+  button.ghost:hover { background: var(--panel-2); }
+
+  .layout {
+    max-width: 1240px;
+    width: 100%;
+    margin: 18px auto;
+    padding: 0 16px 40px;
+    display: grid;
+    grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+  }
+
+  /* Evita que el input de tipo/observación empuje el botón "+" fuera del panel */
+  .row-form {
+    display: grid;
+    grid-template-columns: 68px 96px minmax(0, 1fr) 44px;
+    gap: 6px;
+    margin-top: 8px;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .row-form input,
+  .row-form button {
+    width: 100%;
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .row-form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    padding: 0;
+  }
+
+  /* Ajuste del input file en la barra de carga rápida */
+  .controls .toolbar input[type="file"] {
+    flex: 1 1 165px;
+    max-width: 100% !important;
+    padding: 6px 8px;
+    font-size: 0.82rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .chip button {
+    background: none;
+    border: none;
+    color: #fca5a5;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  th {
+    background: var(--panel-2);
+    color: #fff;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+
+  td.num, th.num { text-align: center; width: 54px; }
+  td.center, th.center { text-align: center; width: 92px; white-space: nowrap; }
+  tr.extra { background: var(--extra-bg); }
+  tr.extra td:first-child { border-left: 3px solid var(--extra-border); }
+  tr.tuesday { background: var(--tue-bg); }
+
+  .choir-select {
+    padding: 5px 8px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    width: 100%;
+    min-width: 132px;
+    max-width: 195px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: rgba(245, 158, 11, 0.22);
+    color: #fcd34d;
+    white-space: nowrap;
+  }
+
+  .muted { color: var(--muted); font-size: 0.82rem; }
+  .status { color: var(--ok); font-size: 0.8rem; margin-top: 8px; min-height: 18px; }
+
+  hr.sep {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 14px 0;
+  }
+
+  /* Tablet / escritorio estrecho */
+  @media (max-width: 980px) {
     .layout {
-      max-width: 1220px;
-      margin: 18px auto;
-      padding: 0 16px 40px;
-      display: grid;
-      grid-template-columns: 370px 1fr;
-      gap: 18px;
+      grid-template-columns: 1fr;
     }
+  }
 
-    @media (max-width: 920px) {
-      .layout { grid-template-columns: 1fr; }
+  /* Móvil (iOS / Android) */
+  @media (max-width: 600px) {
+    header {
+      padding: 12px 14px;
+      gap: 10px;
     }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 1rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 10px 0 4px;
-    }
-
-    textarea {
+    header h1 { font-size: 1.05rem; }
+    .toolbar {
       width: 100%;
-      min-height: 120px;
-      resize: vertical;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
     }
-
+    .toolbar > select,
+    .toolbar > button {
+      flex: 1 1 auto;
+    }
+    .layout {
+      margin: 12px auto;
+      padding: 0 12px 28px;
+      gap: 14px;
+    }
+    .card { padding: 14px; }
     .row-form {
-      display: grid;
-      grid-template-columns: 72px 102px 1fr auto;
-      gap: 6px;
-      margin-top: 8px;
+      grid-template-columns: 1fr 1fr;
     }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
+    .row-form input#mType {
+      grid-column: 1 / -1;
     }
-
-    .chip {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .row-form button#addManualBtn {
+      grid-column: 1 / -1;
+      height: 40px;
     }
-
-    .chip button {
-      background: none;
-      border: none;
-      color: #fca5a5;
-      padding: 0;
-      font-size: 0.9rem;
-    }
-
-    .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-
     th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
+      padding: 7px 8px;
+      font-size: 0.84rem;
     }
-
-    th {
-      background: var(--panel-2);
-      color: #fff;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    td.num, th.num { text-align: center; width: 54px; }
-    td.center, th.center { text-align: center; width: 92px; }
-    tr.extra { background: var(--extra-bg); }
-    tr.extra td:first-child { border-left: 3px solid var(--extra-border); }
-    tr.tuesday { background: var(--tue-bg); }
-
     .choir-select {
-      padding: 4px 6px;
-      font-size: 0.85rem;
-      border-radius: 6px;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      max-width: 185px;
+      min-width: 118px;
+      max-width: none;
     }
+  }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: rgba(245, 158, 11, 0.22);
-      color: #fcd34d;
-    }
-
-    .muted { color: var(--muted); font-size: 0.82rem; }
-    .status { color: var(--ok); font-size: 0.8rem; margin-top: 8px; min-height: 18px; }
-
-    hr.sep {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 14px 0;
-    }
-
-    @media print {
-      header, .card.controls { display: none; }
-      body { background: #fff; color: #111; }
-      .card { border: none; padding: 0; }
-      th { background: #1e3a5f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      tr.extra { background: #fef3c7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .choir-select { border: none; background: transparent; padding: 0; font-weight: 700; color: #111; appearance: none; }
-      td, th { border-color: #cbd5e1; }
-    }
-  </style>
+  @media print {
+    header, .card.controls { display: none; }
+    body { background: #fff; color: #111; overflow: visible; }
+    .card { border: none; padding: 0; overflow: visible; }
+    .table-wrap { overflow: visible; }
+    th { background: #1e3a5f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr.extra { background: #fef3c7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .choir-select { border: none; background: transparent; padding: 0; font-weight: 700; color: #111; appearance: none; }
+    td, th { border-color: #cbd5e1; }
+  }
+</style>
 </head>
 <body>
   <header>

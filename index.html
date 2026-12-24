@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gestor Multianual de Coros</title>
-  <style>
+ <style>
     :root {
       --bg: #121824;
       --panel: #192232;
@@ -20,9 +20,16 @@
       --ok: #34d399;
     }
 
-    * { box-sizing: border-box; }
-    body {
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
       margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -38,6 +45,11 @@
       gap: 12px;
       align-items: center;
       justify-content: space-between;
+    }
+
+    header > div {
+      min-width: 0;
+      flex: 1 1 260px;
     }
 
     header h1 {
@@ -57,6 +69,7 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+      min-width: 0;
     }
 
     select, button, input, textarea {
@@ -66,11 +79,14 @@
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 0.9rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
     button {
       cursor: pointer;
       font-weight: 600;
+      white-space: nowrap;
       transition: background 0.15s ease, transform 0.05s ease;
     }
     button:active { transform: scale(0.98); }
@@ -84,12 +100,14 @@
     button.ghost:hover { background: var(--panel-2); }
 
     .layout {
-      max-width: 1220px;
+      max-width: 1240px;
+      width: 100%;
       margin: 18px auto;
       padding: 0 16px 40px;
       display: grid;
-      grid-template-columns: 370px 1fr;
+      grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
       gap: 18px;
+      align-items: start;
     }
 
     @media (max-width: 920px) {
@@ -101,6 +119,8 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .card h2 {
@@ -125,9 +145,33 @@
 
     .row-form {
       display: grid;
-      grid-template-columns: 72px 102px 1fr auto;
+      grid-template-columns: 64px 92px minmax(0, 1fr) 42px;
       gap: 6px;
       margin-top: 8px;
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .row-form input,
+    .row-form button {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 6px;
+    }
+
+    .row-form button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-size: 1.05rem;
+    }
+
+    .controls .toolbar input[type="file"] {
+      flex: 1 1 160px;
+      max-width: 100% !important;
+      padding: 6px 8px;
+      font-size: 0.82rem;
     }
 
     .chips {
@@ -146,6 +190,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
     }
 
     .chip button {
@@ -156,7 +201,11 @@
       font-size: 0.9rem;
     }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
 
     table {
       width: 100%;
@@ -176,10 +225,11 @@
       font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+      white-space: nowrap;
     }
 
     td.num, th.num { text-align: center; width: 54px; }
-    td.center, th.center { text-align: center; width: 92px; }
+    td.center, th.center { text-align: center; width: 92px; white-space: nowrap; }
     tr.extra { background: var(--extra-bg); }
     tr.extra td:first-child { border-left: 3px solid var(--extra-border); }
     tr.tuesday { background: var(--tue-bg); }
@@ -191,6 +241,8 @@
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
+      width: 100%;
+      min-width: 120px;
       max-width: 185px;
     }
 
@@ -202,6 +254,7 @@
       font-weight: 600;
       background: rgba(245, 158, 11, 0.22);
       color: #fcd34d;
+      white-space: nowrap;
     }
 
     .muted { color: var(--muted); font-size: 0.82rem; }
@@ -214,78 +267,71 @@
     }
 
     /* Móvil (iOS / Android) */
-  @media (max-width: 600px) {
-    header {
-      padding: 12px 14px;
-      gap: 10px;
+    @media (max-width: 600px) {
+      header {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      header h1 { font-size: 1.05rem; }
+      .toolbar { width: 100%; }
+      .toolbar > select,
+      .toolbar > button { flex: 1 1 auto; }
+      .layout {
+        margin: 12px auto;
+        padding: 0 12px 28px;
+        gap: 14px;
+      }
+      .card { padding: 12px; }
+      .row-form { grid-template-columns: 1fr 1fr; }
+      .row-form input#mType { grid-column: 1 / -1; }
+      .row-form button#addManualBtn {
+        grid-column: 1 / -1;
+        height: 40px;
+      }
+      table {
+        table-layout: fixed;
+        width: 100%;
+        font-size: 0.78rem;
+      }
+      th, td {
+        padding: 6px 4px;
+        font-size: 0.76rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+      th.num, td.num {
+        width: 30px;
+        padding-left: 2px;
+        padding-right: 2px;
+      }
+      th.center, td.center {
+        width: 62px;
+        padding-left: 3px;
+        padding-right: 3px;
+        font-size: 0.72rem;
+        letter-spacing: -0.2px;
+      }
+      .choir-select {
+        min-width: 0;
+        width: 100%;
+        max-width: none;
+        padding: 4px 3px;
+        font-size: 0.74rem;
+      }
+      .badge {
+        padding: 2px 5px;
+        font-size: 0.68rem;
+        white-space: normal;
+        display: inline-block;
+        line-height: 1.15;
+      }
     }
-    header h1 { font-size: 1.05rem; }
-    .toolbar {
-      width: 100%;
-    }
-    .toolbar > select,
-    .toolbar > button {
-      flex: 1 1 auto;
-    }
-    .layout {
-      margin: 12px auto;
-      padding: 0 12px 28px;
-      gap: 14px;
-    }
-    .card { padding: 12px; }
-    .row-form {
-      grid-template-columns: 1fr 1fr;
-    }
-    .row-form input#mType {
-      grid-column: 1 / -1;
-    }
-    .row-form button#addManualBtn {
-      grid-column: 1 / -1;
-      height: 40px;
-    }
-    table {
-      table-layout: fixed;
-      width: 100%;
-      font-size: 0.78rem;
-    }
-    th, td {
-      padding: 6px 4px;
-      font-size: 0.76rem;
-      line-height: 1.25;
-      overflow-wrap: anywhere;
-    }
-    th.num, td.num {
-      width: 30px;
-      padding-left: 2px;
-      padding-right: 2px;
-    }
-    th.center, td.center {
-      width: 62px;
-      padding-left: 3px;
-      padding-right: 3px;
-      font-size: 0.72rem;
-      letter-spacing: -0.2px;
-    }
-    .choir-select {
-      min-width: 0;
-      width: 100%;
-      max-width: none;
-      padding: 4px 3px;
-      font-size: 0.74rem;
-    }
-    .badge {
-      padding: 2px 5px;
-      font-size: 0.68rem;
-      white-space: normal;
-      display: inline-block;
-      line-height: 1.15;
-    }
-  }
 
-  @media print {
+    @media print {
       header, .card.controls { display: none; }
-      body { background: #fff; color: #111; }
-      .card { border: none; padding: 0; }
+      body { background: #fff; color: #111; overflow: visible; }
+      .card { border: none; padding: 0; overflow: visible; }
+      .table-wrap { overflow: visible; }
       th { background: #1e3a5f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       tr.extra { background: #fef3c7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .choir-select { border: none; background: transparent; padding: 0; font-weight: 700; color: #111; appearance: none; }
